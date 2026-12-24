@@ -57,3 +57,7 @@
 body {
     font-family: Arial, Helvetic, sans-serif;
 }
+
+/* .dark .theme-button {
+    @apply scale-95 translate-y-0.5 inset-shadow-sm bg-warning cursor-auto;
+} */
