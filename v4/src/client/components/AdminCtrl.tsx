@@ -28,7 +28,6 @@ const AdminCtrl = () => {
                 <div
                     className={cn(
                         'flex gap-1 items-center',
-                        'border border-border',
                         'h-full bg-surface rounded-md',
                         'transition-transform duration-300',
                         adminState !== 'password' && 'translate-x-[110%]',
