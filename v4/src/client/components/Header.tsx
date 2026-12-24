@@ -3,10 +3,15 @@ import { Moon, ShieldUser, Sun } from 'lucide-react';
 import { useState } from 'react';
 import cn from '../lib/cn';
 import { useTheme } from 'next-themes';
+import HeaderSkeleton from './HeaderSkeleton';
 
 const Header = () => {
     const [isAdminMode, setIsAdminMode] = useState(false);
     const { theme, setTheme } = useTheme();
+
+    if (!theme) {
+        return <HeaderSkeleton />;
+    }
 
     return (
         <div className='flex w-full items-center md:py-2'>
@@ -52,26 +57,28 @@ const Header = () => {
                 >
                     <Sun />
                 </button>
-                <button
-                    type='button'
-                    className={cn(
-                        'grid place-items-center size-8 md:size-10',
-                        'rounded-xl bg-secondary',
-                        'text-primary-foreground cursor-pointer',
-                        'transition-all duration-50 ease-in-out',
-                        'inset-shadow-[0_-2px_6px] inset-shadow-background',
-                        'hover:bg-primary',
-                        'active:scale-95',
-                        'active:translate-y-0.5',
-                        'active:inset-shadow-sm',
-                        'active:bg-warning',
-                        theme === 'dark' &&
-                            'scale-95 translate-y-0.5 inset-shadow-sm bg-warning hover:bg-warning cursor-auto',
-                    )}
-                    onClick={() => setTheme('dark')}
-                >
-                    <Moon />
-                </button>
+                {theme && (
+                    <button
+                        type='button'
+                        className={cn(
+                            'grid place-items-center size-8 md:size-10',
+                            'rounded-xl bg-secondary',
+                            'text-primary-foreground cursor-pointer',
+                            'transition-all duration-50 ease-in-out',
+                            'inset-shadow-[0_-2px_6px] inset-shadow-background',
+                            'hover:bg-primary',
+                            'active:scale-95',
+                            'active:translate-y-0.5',
+                            'active:inset-shadow-sm',
+                            'active:bg-warning',
+                            theme === 'dark' &&
+                                'scale-95 translate-y-0.5 inset-shadow-sm bg-warning hover:bg-warning cursor-auto',
+                        )}
+                        onClick={() => setTheme('dark')}
+                    >
+                        <Moon />
+                    </button>
+                )}
             </div>
         </div>
     );
