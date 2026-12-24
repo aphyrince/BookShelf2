@@ -30,7 +30,7 @@ const Header = () => {
                         'active:translate-y-0.5',
                         'active:inset-shadow-sm',
                         'active:bg-danger',
-                        !isAdminMode &&
+                        isAdminMode &&
                             'scale-95 translate-y-0.5 inset-shadow-sm bg-danger hover:bg-danger',
                     )}
                     onClick={() => setIsAdminMode((prev) => !prev)}
