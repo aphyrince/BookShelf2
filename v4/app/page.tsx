@@ -10,8 +10,13 @@ const Home = () => {
     const theme = useTheme();
 
     return (
-        <div className={cn(theme.resolvedTheme === 'dark' && 'dark')}>
-            <p className='text-polar'>현재 설정값 : {theme.theme}</p>
+        <div
+            className={cn(
+                theme.resolvedTheme === 'dark' && 'dark',
+                'bg-background w-dvw h-dvh p-4 md:p-8',
+                'flex flex-col items-center',
+            )}
+        >
             <Header />
             <Content />
             <Footer />
