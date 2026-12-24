@@ -21,8 +21,8 @@
 :root {
     --color-primary: #424874;
     --color-secondary: #a6b1e1;
-    --color-surface: #f4eeff;
-    --color-background: #fff;
+    --color-surface: #fff;
+    --color-background: #f4f4f4;
 
     --color-foreground: #000;
     --color-foreground-secondary: #777b94;
@@ -39,8 +39,8 @@
 .dark {
     --color-primary: #dde6ed;
     --color-secondary: #9db2bf;
-    --color-surface: #27374d;
-    --color-background: #000;
+    --color-surface: #000;
+    --color-background: #0f1115;
 
     --color-foreground: #fff;
     --color-foreground-secondary: #777b94;
