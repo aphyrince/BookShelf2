@@ -6,7 +6,7 @@ interface IBook {
     comment?: string;
 }
 
-interface ICategory {
+interface ITag {
     name: string;
     color: string;
     bg: string;
@@ -19,7 +19,7 @@ type BookDTO = IBook & {
     __v: number;
 };
 
-type CategoryDTO = ICategory & {
+type TagDTO = ITag & {
     _id: string;
     __v: number;
 };
