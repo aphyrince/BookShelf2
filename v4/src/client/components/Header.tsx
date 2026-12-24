@@ -25,13 +25,14 @@ const Header = () => {
                         'text-primary-foreground cursor-pointer ',
                         'transition-all duration-50 ease-in-out',
                         'inset-shadow-[0_-2px_6px] inset-shadow-background ',
+                        'shadow-sm shadow-foreground/50',
                         'hover:bg-primary',
                         'active:scale-95',
                         'active:translate-y-0.5',
                         'active:inset-shadow-sm',
                         'active:bg-danger',
                         isAdminMode &&
-                            'scale-95 translate-y-0.5 inset-shadow-sm bg-danger hover:bg-danger',
+                            'scale-95 translate-y-0.5 inset-shadow-sm bg-danger hover:bg-danger shadow-none inset-shadow-black/50',
                     )}
                     onClick={() => setIsAdminMode((prev) => !prev)}
                 >
@@ -44,6 +45,7 @@ const Header = () => {
                         'rounded-xl bg-secondary',
                         'text-primary-foreground cursor-pointer',
                         'transition-all duration-50 ease-in-out',
+                        'shadow-sm shadow-foreground/50',
                         'inset-shadow-[0_-2px_6px] inset-shadow-background',
                         'hover:bg-primary',
                         'active:scale-95',
@@ -51,7 +53,7 @@ const Header = () => {
                         'active:inset-shadow-sm',
                         'active:bg-warning',
                         theme === 'light' &&
-                            'scale-95 translate-y-0.5 inset-shadow-sm bg-warning hover:bg-warning cursor-auto',
+                            'scale-95 translate-y-0.5 inset-shadow-sm bg-warning hover:bg-warning cursor-auto shadow-none inset-shadow-black/50',
                     )}
                     onClick={() => setTheme('light')}
                 >
@@ -65,6 +67,7 @@ const Header = () => {
                             'rounded-xl bg-secondary',
                             'text-primary-foreground cursor-pointer',
                             'transition-all duration-50 ease-in-out',
+                            'shadow-sm shadow-foreground/50',
                             'inset-shadow-[0_-2px_6px] inset-shadow-background',
                             'hover:bg-primary',
                             'active:scale-95',
@@ -72,7 +75,7 @@ const Header = () => {
                             'active:inset-shadow-sm',
                             'active:bg-warning',
                             theme === 'dark' &&
-                                'scale-95 translate-y-0.5 inset-shadow-sm bg-warning hover:bg-warning cursor-auto',
+                                'scale-95 translate-y-0.5 inset-shadow-sm bg-warning hover:bg-warning cursor-auto shadow-none inset-shadow-black/50',
                         )}
                         onClick={() => setTheme('dark')}
                     >

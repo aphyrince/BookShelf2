@@ -13,7 +13,7 @@ const Home = () => {
         <div
             className={cn(
                 theme.resolvedTheme === 'dark' && 'dark',
-                'bg-background w-dvw h-dvh p-4 md:p-8',
+                'bg-background w-dvw h-dvh p-4 md:p-8 gap-2 md:gap-4',
                 'flex flex-col items-center',
             )}
         >
