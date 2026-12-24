@@ -26,7 +26,7 @@ const ToggleButton = ({ active, onPress, type, children }: Props & PropsWithChil
         <button
             type='button'
             className={cn(
-                'grid place-items-center size-8 md:size-10',
+                'grid place-items-center size-8 md:size-10 z-100',
                 'rounded-xl bg-secondary',
                 'text-primary-foreground cursor-pointer ',
                 'transition-all duration-50 ease-linear',
@@ -40,7 +40,7 @@ const ToggleButton = ({ active, onPress, type, children }: Props & PropsWithChil
                 'active:shadow-none',
                 'active:inset-shadow-black/50',
                 active &&
-                    'scale-95 translate-y-0.5 inset-shadow-sm shadow-none inset-shadow-black/50',
+                    'scale-95 translate-y-0.5 inset-shadow-sm shadow-none inset-shadow-black/50 cursor-auto',
                 active && types[type],
             )}
             onClick={onPress}
