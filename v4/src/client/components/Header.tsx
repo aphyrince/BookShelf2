@@ -23,7 +23,7 @@ const Header = () => {
                         'grid place-items-center size-8 md:size-10',
                         'rounded-xl bg-secondary',
                         'text-primary-foreground cursor-pointer ',
-                        'transition-all duration-50 ease-in-out',
+                        'transition-all duration-50 ease-linear',
                         'inset-shadow-[0_-2px_6px] inset-shadow-background ',
                         'shadow-sm shadow-foreground/50',
                         'hover:bg-primary',
@@ -31,12 +31,14 @@ const Header = () => {
                         'active:translate-y-0.5',
                         'active:inset-shadow-sm',
                         'active:bg-danger',
+                        'active:shadow-none',
+                        'active:inset-shadow-black/50',
                         isAdminMode &&
                             'scale-95 translate-y-0.5 inset-shadow-sm bg-danger hover:bg-danger shadow-none inset-shadow-black/50',
                     )}
                     onClick={() => setIsAdminMode((prev) => !prev)}
                 >
-                    <ShieldUser />
+                    <ShieldUser className='size-5 md:size-6' />
                 </button>
                 <button
                     type='button'
@@ -44,7 +46,7 @@ const Header = () => {
                         'grid place-items-center size-8 md:size-10',
                         'rounded-xl bg-secondary',
                         'text-primary-foreground cursor-pointer',
-                        'transition-all duration-50 ease-in-out',
+                        'transition-all duration-50 ease-linear',
                         'shadow-sm shadow-foreground/50',
                         'inset-shadow-[0_-2px_6px] inset-shadow-background',
                         'hover:bg-primary',
@@ -52,12 +54,14 @@ const Header = () => {
                         'active:translate-y-0.5',
                         'active:inset-shadow-sm',
                         'active:bg-warning',
+                        'active:shadow-none',
+                        'active:inset-shadow-black/50',
                         theme === 'light' &&
                             'scale-95 translate-y-0.5 inset-shadow-sm bg-warning hover:bg-warning cursor-auto shadow-none inset-shadow-black/50',
                     )}
                     onClick={() => setTheme('light')}
                 >
-                    <Sun />
+                    <Sun className='size-5 md:size-6' />
                 </button>
                 {theme && (
                     <button
@@ -66,7 +70,7 @@ const Header = () => {
                             'grid place-items-center size-8 md:size-10',
                             'rounded-xl bg-secondary',
                             'text-primary-foreground cursor-pointer',
-                            'transition-all duration-50 ease-in-out',
+                            'transition-all duration-50 ease-linear',
                             'shadow-sm shadow-foreground/50',
                             'inset-shadow-[0_-2px_6px] inset-shadow-background',
                             'hover:bg-primary',
@@ -74,12 +78,14 @@ const Header = () => {
                             'active:translate-y-0.5',
                             'active:inset-shadow-sm',
                             'active:bg-warning',
+                            'active:shadow-none',
+                            'active:inset-shadow-black/50',
                             theme === 'dark' &&
                                 'scale-95 translate-y-0.5 inset-shadow-sm bg-warning hover:bg-warning cursor-auto shadow-none inset-shadow-black/50',
                         )}
                         onClick={() => setTheme('dark')}
                     >
-                        <Moon />
+                        <Moon className='size-5 md:size-6' />
                     </button>
                 )}
             </div>

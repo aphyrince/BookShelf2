@@ -1,7 +1,6 @@
 'use client';
 
 import Content from '@/src/client/components/Content';
-import Footer from '@/src/client/components/Footer';
 import Header from '@/src/client/components/Header';
 import cn from '@/src/client/lib/cn';
 import { useTheme } from 'next-themes';
@@ -19,7 +18,6 @@ const Home = () => {
         >
             <Header />
             <Content />
-            <Footer />
         </div>
     );
 };
