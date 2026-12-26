@@ -38,7 +38,9 @@ const FormPanel = ({
                 '[&_label]:flex [&_label]:flex-col [&_label]:gap-1 [&_label]:min-w-0',
                 '[&_label]:text-xs [&_label]:text-foreground-secondary',
                 '[&_.field]:w-full [&_.field]:h-10 [&_.field]:px-2 md:[&_.field]:px-4 [&_.field]:rounded-xl',
-                '[&_.field]:bg-surface [&_.field]:text-foreground [&_.field]:text-sm',
+                '[&_.field]:bg-surface [&_.field]:text-foreground',
+                // iOS는 16px보다 작은 입력창에 포커스하면 화면을 확대합니다.
+                '[&_.field]:text-base md:[&_.field]:text-sm',
                 'dark:scheme-dark',
             )}
         >

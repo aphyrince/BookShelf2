@@ -61,7 +61,7 @@ const EditableField = ({
 
     const fieldClassName = cn(
         'w-full h-8 px-2 rounded-lg border border-info outline-none',
-        'bg-surface text-foreground text-sm dark:scheme-dark',
+        'bg-surface text-foreground text-base md:text-sm dark:scheme-dark',
         inputClassName,
     );
 

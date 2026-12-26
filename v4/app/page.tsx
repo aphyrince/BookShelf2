@@ -12,12 +12,15 @@ const Home = () => {
         <div
             className={cn(
                 theme.resolvedTheme === 'dark' && 'dark',
-                'bg-background w-dvw h-dvh p-4 md:p-8 gap-2 md:gap-4',
+                'bg-background w-full h-dvh p-3 md:p-8',
                 'flex flex-col items-center',
             )}
         >
-            <Header />
-            <Content />
+            {/* 화면이 좁으면 전체 폭을 쓰고, 넓으면 max-w-5xl(1024px)까지만 커집니다. */}
+            <div className='flex flex-col gap-2 md:gap-4 w-full max-w-5xl min-h-0'>
+                <Header />
+                <Content />
+            </div>
         </div>
     );
 };

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import requestJSON from '../lib/requestJSON';
 
 export const bookKey = ['book'] as const;
+const updateBookKey = ['update-book'] as const;
 
 export default function useBook() {
     const queryClient = useQueryClient();
@@ -28,6 +29,7 @@ export default function useBook() {
     });
 
     const updateMutation = useMutation({
+        mutationKey: updateBookKey,
         mutationFn: ({ id, updatedBook }: { id: string; updatedBook: IBook }) =>
             requestJSON<BookDTO>('/api/book', {
                 method: 'PUT',
@@ -47,7 +49,13 @@ export default function useBook() {
         onError: (_error, _variables, context) => {
             queryClient.setQueryData(bookKey, context?.previousBooks);
         },
-        onSettled: () => queryClient.invalidateQueries({ queryKey: bookKey }),
+        // 뒤에 대기 중인 수정이 있으면, 아직 저장되지 않은 값이 서버의 이전 값으로 덮이지 않게
+        // 마지막 수정이 끝난 뒤에만 다시 불러옵니다.
+        onSettled: () => {
+            if (queryClient.isMutating({ mutationKey: updateBookKey }) === 1) {
+                return queryClient.invalidateQueries({ queryKey: bookKey });
+            }
+        },
     });
 
     const deleteMutation = useMutation({

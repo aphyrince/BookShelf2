@@ -3,6 +3,12 @@
 /* dark: 유틸리티가 OS 설정이 아니라 next-themes의 .dark 클래스를 따르게 합니다. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+    --font-sans: var(--font-plex-sans-kr), sans-serif;
+    --font-serif: var(--font-gowun-batang), serif;
+    --font-mono: var(--font-plex-mono), monospace;
+}
+
 @theme {
     --color-primary: var(--color-primary);
     --color-secondary: var(--color-secondary);
@@ -55,10 +61,6 @@
     --color-warning: #f59e0b;
     --color-danger: #dc2626;
     --color-info: #0ea5e9;
-}
-
-body {
-    font-family: Arial, Helvetic, sans-serif;
 }
 
 /* .dark .theme-button {

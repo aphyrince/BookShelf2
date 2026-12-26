@@ -14,7 +14,7 @@ const Header = () => {
 
     return (
         <div className='flex w-full items-center md:py-2'>
-            <h1 className='flex-1 text-foreground text-xl md:text-3xl font-serif'>안정호의 책장</h1>
+            <h1 className='flex-1 text-foreground text-lg md:text-3xl font-serif font-bold'>안정호의 책장</h1>
 
             <div className='flex gap-1 items-center md:gap-2'>
                 <Admin />

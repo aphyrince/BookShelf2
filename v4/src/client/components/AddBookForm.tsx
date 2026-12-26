@@ -1,5 +1,6 @@
 import useBook from '../hooks/useBook';
 import useTag from '../hooks/useTag';
+import { getToday } from '../lib/date';
 import getErrorMessage from '../lib/getErrorMessage';
 import FormPanel from './UI/FormPanel';
 
@@ -67,7 +68,7 @@ const AddBookForm = ({ onClose }: Props) => {
             </label>
             <label>
                 읽은 날짜
-                <input className='field' name='readAt' type='date' />
+                <input className='field' name='readAt' type='date' defaultValue={getToday()} />
             </label>
             <label className='col-span-2'>
                 코멘트
