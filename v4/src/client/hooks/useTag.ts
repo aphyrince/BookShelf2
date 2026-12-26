@@ -1,97 +1,60 @@
 'use client';
-
-import { create } from 'zustand';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import requestJSON from '../lib/requestJSON';
-import getErrorMessage from '../lib/getErrorMessage';
 
-interface TagState {
-    tags: TagDTO[] | null;
-    loading: boolean;
-    error: string | null;
-}
+const tagKey = ['tag'] as const;
 
-export const useTag = create<TagState>()(() => ({
-    tags: [],
-    loading: false,
-    error: null,
-}));
+export default function useTag() {
+    const queryClient = useQueryClient();
 
-export function getTagById(tagId: string) {
-    return useTag.getState().tags?.find((item) => item._id === tagId) || null;
-}
+    const {
+        data: tags,
+        isPending: isChecking,
+        error: loadError,
+    } = useQuery({
+        queryKey: tagKey,
+        queryFn: () => requestJSON<TagDTO[]>('/api/tag'),
 
-export async function refreshTag() {
-    useTag.setState({ loading: true, error: null });
-    try {
-        const data = await requestJSON<TagDTO[]>('/api/category');
-        useTag.setState({ tags: data });
-    } catch (error) {
-        useTag.setState({ error: getErrorMessage(error) });
-    } finally {
-        useTag.setState({ loading: false });
-    }
-}
+        staleTime: Infinity,
+    });
 
-export async function addTag(input: ITag) {
-    useTag.setState({ error: null });
-    try {
-        const tag = await requestJSON<TagDTO>('/api/category', {
-            method: 'POST',
-            body: JSON.stringify(input),
-        });
+    const addMutation = useMutation({
+        mutationFn: (newTag: ITag) =>
+            requestJSON<TagDTO>('/api/tag', {
+                method: 'POST',
+                body: JSON.stringify(newTag),
+            }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: tagKey }),
+    });
 
-        const prevtags = useTag.getState().tags || [];
-        useTag.setState({ tags: [...prevtags, tag] });
-        return tag;
-    } catch (error) {
-        useTag.setState({ error: getErrorMessage(error) });
-        throw error;
-    }
-}
+    const updateMutation = useMutation({
+        mutationFn: ({ id, updatedTag }: { id: string; updatedTag: ITag }) =>
+            requestJSON<TagDTO>('/api/tag', {
+                method: 'PUT',
+                body: JSON.stringify({ ...updatedTag, _id: id }),
+            }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: tagKey }),
+    });
 
-export async function getTag(id: string) {
-    useTag.setState({ error: null });
-    try {
-        // 서버에 태그 하나만 조회하는 주소가 없어 목록에서 찾습니다.
-        const tags = await requestJSON<TagDTO[]>('/api/category');
-        const tag = tags.find((item) => item._id === id);
-        if (!tag) throw new Error('태그를 찾을 수 없습니다.');
+    const deleteMutation = useMutation({
+        mutationFn: (id: string) =>
+            requestJSON<TagDTO>('/api/tag', {
+                method: 'DELETE',
+                body: JSON.stringify({ _id: id }),
+            }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: tagKey }),
+    });
 
-        return tag;
-    } catch (error) {
-        useTag.setState({ error: getErrorMessage(error) });
-        throw error;
-    }
-}
-
-export async function updateTag(id: string, input: ITag) {
-    useTag.setState({ error: null });
-    try {
-        const tag = await requestJSON<TagDTO>('/api/category', {
-            method: 'PUT',
-            body: JSON.stringify({ ...input, _id: id }),
-        });
-
-        const prevTags = useTag.getState().tags || [];
-        useTag.setState({ tags: prevTags.map((item) => (item._id === id ? tag : item)) });
-        return tag;
-    } catch (error) {
-        useTag.setState({ error: getErrorMessage(error) });
-        throw error;
-    }
-}
-
-export async function deleteTag(id: string) {
-    useTag.setState({ error: null });
-    try {
-        await requestJSON<TagDTO>('/api/category', {
-            method: 'DELETE',
-            body: JSON.stringify({ _id: id }),
-        });
-        const prevTags = useTag.getState().tags || [];
-        useTag.setState({ tags: prevTags.filter((item) => item._id !== id) });
-    } catch (error) {
-        useTag.setState({ error: getErrorMessage(error) });
-        throw error;
-    }
+    return {
+        tags,
+        isChecking,
+        addTag: addMutation.mutate,
+        updateTag: updateMutation.mutate,
+        deleteTag: deleteMutation.mutate,
+        loading: addMutation.isPending || updateMutation.isPending || deleteMutation.isPending,
+        loadError,
+        addError: addMutation.error,
+        updateError: updateMutation.error,
+        deleteError: deleteMutation.error,
+    };
 }
