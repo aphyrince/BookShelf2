@@ -1,36 +1,36 @@
 'use client';
-import { create } from 'zustand';
 import requestJSON from '../lib/requestJSON';
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 
-interface AdminState {
-    isLogin: boolean;
-    loading: boolean;
-}
+const sessionKey = ['admin', 'session'] as const;
 
-export const useAdmin = create<AdminState>()(() => ({
-    isLogin: false,
-    loading: false,
-}));
+export default function useAdmin() {
+    const queryClient = useQueryClient();
 
-export async function logout() {
-    useAdmin.setState({ loading: true });
-    try {
-        await requestJSON<{ success: true }>('/api/logout', { method: 'POST' });
-        useAdmin.setState({ isLogin: false });
-    } finally {
-        useAdmin.setState({ loading: false });
-    }
-}
+    const { data: isLogin = false, isPending: isChecking } = useQuery({
+        queryKey: sessionKey,
+        queryFn: () => requestJSON<boolean>('/api/session'),
+        staleTime: Infinity,
+    });
 
-export async function attemptLogin(password: string): Promise<boolean> {
-    useAdmin.setState({ loading: true });
-    try {
-        const result = await requestLogin(password);
-        useAdmin.setState({ isLogin: result });
-        return result;
-    } finally {
-        useAdmin.setState({ loading: false });
-    }
+    const loginMutation = useMutation({
+        mutationFn: requestLogin,
+        onSuccess: (result) => queryClient.setQueryData(sessionKey, result),
+    });
+
+    const logoutMutation = useMutation({
+        mutationFn: () => requestJSON<{ success: true }>('/api/logout', { method: 'POST' }),
+        onSuccess: () => queryClient.setQueryData(sessionKey, false),
+    });
+
+    return {
+        isLogin,
+        isChecking,
+        login: loginMutation.mutate,
+        logout: logoutMutation.mutate,
+        loading: loginMutation.isPending || logoutMutation.isPending,
+        loginError: loginMutation.error,
+    };
 }
 
 async function requestLogin(password: string) {
@@ -46,3 +46,9 @@ async function requestLogin(password: string) {
         body: JSON.stringify({ password }),
     });
 }
+
+// use :
+
+// const { isLogin, login, logout, loading, loginError } = useAdmin();
+// login(password, { onSuccess: () => setPassword('') });
+// logout();
