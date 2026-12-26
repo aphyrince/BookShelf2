@@ -7,29 +7,29 @@ interface AdminState {
     loading: boolean;
 }
 
-export const useAdminStore = create<AdminState>()(() => ({
+export const useAdmin = create<AdminState>()(() => ({
     isLogin: false,
     loading: false,
 }));
 
 export async function logout() {
-    useAdminStore.setState({ loading: true });
+    useAdmin.setState({ loading: true });
     try {
         await requestJSON<{ success: true }>('/api/logout', { method: 'POST' });
-        useAdminStore.setState({ isLogin: false });
+        useAdmin.setState({ isLogin: false });
     } finally {
-        useAdminStore.setState({ loading: false });
+        useAdmin.setState({ loading: false });
     }
 }
 
 export async function attemptLogin(password: string): Promise<boolean> {
-    useAdminStore.setState({ loading: true });
+    useAdmin.setState({ loading: true });
     try {
         const result = await requestLogin(password);
-        useAdminStore.setState({ isLogin: result });
+        useAdmin.setState({ isLogin: result });
         return result;
     } finally {
-        useAdminStore.setState({ loading: false });
+        useAdmin.setState({ loading: false });
     }
 }
 
