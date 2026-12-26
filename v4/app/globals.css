@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* dark: 유틸리티가 OS 설정이 아니라 next-themes의 .dark 클래스를 따르게 합니다. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --color-primary: var(--color-primary);
     --color-secondary: var(--color-secondary);
