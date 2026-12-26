@@ -1,23 +1,17 @@
 import connectDB from '@/src/server/db/config';
+import toErrorResponse from '@/src/server/lib/toErrorResponse';
 import { requireAdmin } from '@/src/server/services/admin';
-import {
-    createCategory,
-    deleteCategory,
-    getCategories,
-    updateCategory,
-} from '@/src/server/services/category.crud';
-import { NextRequest, NextResponse } from 'next/server';
+import { createTag, deleteTag, getTags, updateTag } from '@/src/server/services/tag.crud';
 
 export async function GET() {
     try {
         await connectDB();
 
-        const categories = await getCategories();
+        const tags = await getTags();
 
-        return Response.json(categories);
+        return Response.json(tags);
     } catch (error) {
-        console.error('카테고리 목록을 불러오지 못했습니다.', error);
-        return Response.json({ error: '카테고리 목록을 불러오지 못했습니다.' }, { status: 500 });
+        return toErrorResponse(error, '태그 목록을 불러오지 못했습니다.');
     }
 }
 
@@ -28,50 +22,48 @@ export async function POST(request: Request) {
 
         await connectDB();
 
-        const body = (await request.json()) as ICategory;
+        const tag = await createTag(await request.json());
 
-        const result = createCategory(body);
-
-        return NextResponse.json(result, { status: 201 });
+        return Response.json(tag, { status: 201 });
     } catch (error) {
-        console.error(error);
-
-        return NextResponse.json({ message: 'Failed to create category' }, { status: 500 });
+        return toErrorResponse(error, '태그를 추가하지 못했습니다.');
     }
 }
 
-export async function PUT(req: NextRequest) {
-    const unauthorized = requireAdmin(req);
-    if (unauthorized) return unauthorized;
-
+export async function PUT(request: Request) {
     try {
+        const unauthorized = requireAdmin(request);
+        if (unauthorized) return unauthorized;
+
         await connectDB();
 
-        const body = (await req.json()) as CategoryDTO;
+        const tag = await updateTag(await request.json());
 
-        const result = updateCategory(body);
+        if (!tag) {
+            return Response.json({ error: '태그를 찾을 수 없습니다.' }, { status: 404 });
+        }
 
-        return NextResponse.json(result);
+        return Response.json(tag);
     } catch (error) {
-        console.error('카테고리를 수정하지 못했습니다.', error);
-        return Response.json({ error: '카테고리를 수정하지 못했습니다.' }, { status: 500 });
+        return toErrorResponse(error, '태그를 수정하지 못했습니다.');
     }
 }
 
-export async function DELETE(req: NextRequest) {
-    const unauthorized = requireAdmin(req);
-    if (unauthorized) return unauthorized;
-
+export async function DELETE(request: Request) {
     try {
+        const unauthorized = requireAdmin(request);
+        if (unauthorized) return unauthorized;
+
         await connectDB();
 
-        const body = (await req.json()) as CategoryDTO;
+        const tag = await deleteTag(await request.json());
 
-        const result = deleteCategory(body);
+        if (!tag) {
+            return Response.json({ error: '태그를 찾을 수 없습니다.' }, { status: 404 });
+        }
 
-        return NextResponse.json(result);
+        return Response.json(tag);
     } catch (error) {
-        console.error('카테고리를 삭제하지 못했습니다.', error);
-        return Response.json({ error: '카테고리를 삭제하지 못했습니다.' }, { status: 500 });
+        return toErrorResponse(error, '태그를 삭제하지 못했습니다.');
     }
 }

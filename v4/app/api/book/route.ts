@@ -1,7 +1,7 @@
 import connectDB from '@/src/server/db/config';
+import toErrorResponse from '@/src/server/lib/toErrorResponse';
 import { requireAdmin } from '@/src/server/services/admin';
 import { createBook, deleteBook, getBooks, updateBook } from '@/src/server/services/book.crud';
-import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET() {
     try {
@@ -11,8 +11,7 @@ export async function GET() {
 
         return Response.json(books);
     } catch (error) {
-        console.error('책 목록을 불러오지 못했습니다.', error);
-        return Response.json({ error: '책 목록을 불러오지 못했습니다.' }, { status: 500 });
+        return toErrorResponse(error, '책 목록을 불러오지 못했습니다.');
     }
 }
 
@@ -23,50 +22,48 @@ export async function POST(request: Request) {
 
         await connectDB();
 
-        const body = (await request.json()) as IBook;
+        const book = await createBook(await request.json());
 
-        const result = createBook(body);
-
-        return NextResponse.json(result, { status: 201 });
+        return Response.json(book, { status: 201 });
     } catch (error) {
-        console.error(error);
-
-        return NextResponse.json({ message: 'Failed to create book' }, { status: 500 });
+        return toErrorResponse(error, '책을 추가하지 못했습니다.');
     }
 }
 
-export async function PUT(req: NextRequest) {
-    const unauthorized = requireAdmin(req);
-    if (unauthorized) return unauthorized;
-
+export async function PUT(request: Request) {
     try {
+        const unauthorized = requireAdmin(request);
+        if (unauthorized) return unauthorized;
+
         await connectDB();
 
-        const body = (await req.json()) as BookDTO;
+        const book = await updateBook(await request.json());
 
-        const result = updateBook(body);
+        if (!book) {
+            return Response.json({ error: '책을 찾을 수 없습니다.' }, { status: 404 });
+        }
 
-        return NextResponse.json(result);
+        return Response.json(book);
     } catch (error) {
-        console.error('책을 수정하지 못했습니다.', error);
-        return Response.json({ error: '책을 수정하지 못했습니다.' }, { status: 500 });
+        return toErrorResponse(error, '책을 수정하지 못했습니다.');
     }
 }
 
-export async function DELETE(req: NextRequest) {
-    const unauthorized = requireAdmin(req);
-    if (unauthorized) return unauthorized;
-
+export async function DELETE(request: Request) {
     try {
+        const unauthorized = requireAdmin(request);
+        if (unauthorized) return unauthorized;
+
         await connectDB();
 
-        const body = (await req.json()) as BookDTO;
+        const book = await deleteBook(await request.json());
 
-        const result = deleteBook(body);
+        if (!book) {
+            return Response.json({ error: '책을 찾을 수 없습니다.' }, { status: 404 });
+        }
 
-        return NextResponse.json(result);
+        return Response.json(book);
     } catch (error) {
-        console.error('책을 삭제하지 못했습니다.', error);
-        return Response.json({ error: '책을 삭제하지 못했습니다.' }, { status: 500 });
+        return toErrorResponse(error, '책을 삭제하지 못했습니다.');
     }
 }
