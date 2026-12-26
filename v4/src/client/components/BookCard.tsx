@@ -23,7 +23,7 @@ const BookCard = ({ idx, item }: Props) => {
                 <p className='text-foreground font-semibold'>{item.title}</p>
                 <p className='text-foreground-secondary text-xs'>{item.author}</p>
             </div>
-            <p className='text-center'>{item.category}</p>
+            <p className='text-center'>{item.tag}</p>
             <p className='text-center'>{item.readAt?.toLocaleString().slice(2, 12)}</p>
             <p className='text-center'>{1}</p>
             <p className='truncate w-20 not-md:hidden'>{item.comment}</p>

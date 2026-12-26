@@ -52,7 +52,12 @@ export async function addTag(input: ITag) {
 export async function getTag(id: string) {
     useTag.setState({ error: null });
     try {
-        return await requestJSON<TagDTO>(`/api/category/${encodeURIComponent(id)}`);
+        // 서버에 태그 하나만 조회하는 주소가 없어 목록에서 찾습니다.
+        const tags = await requestJSON<TagDTO[]>('/api/category');
+        const tag = tags.find((item) => item._id === id);
+        if (!tag) throw new Error('태그를 찾을 수 없습니다.');
+
+        return tag;
     } catch (error) {
         useTag.setState({ error: getErrorMessage(error) });
         throw error;
@@ -62,9 +67,9 @@ export async function getTag(id: string) {
 export async function updateTag(id: string, input: ITag) {
     useTag.setState({ error: null });
     try {
-        const tag = await requestJSON<TagDTO>(`/api/category/${encodeURIComponent(id)}`, {
+        const tag = await requestJSON<TagDTO>('/api/category', {
             method: 'PUT',
-            body: JSON.stringify(input),
+            body: JSON.stringify({ ...input, _id: id }),
         });
 
         const prevTags = useTag.getState().tags || [];
@@ -79,8 +84,9 @@ export async function updateTag(id: string, input: ITag) {
 export async function deleteTag(id: string) {
     useTag.setState({ error: null });
     try {
-        await requestJSON<{ success: true }>(`/api/category/${encodeURIComponent(id)}`, {
+        await requestJSON<TagDTO>('/api/category', {
             method: 'DELETE',
+            body: JSON.stringify({ _id: id }),
         });
         const prevTags = useTag.getState().tags || [];
         useTag.setState({ tags: prevTags.filter((item) => item._id !== id) });

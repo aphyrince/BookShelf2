@@ -1,7 +1,7 @@
 interface IBook {
     title: string;
     author?: string;
-    category?: string;
+    tag?: string;
     readAt?: Date[];
     comment?: string;
 }

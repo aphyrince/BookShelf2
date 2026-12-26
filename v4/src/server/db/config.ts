@@ -1,11 +1,9 @@
 import 'server-only';
 import mongoose from 'mongoose';
+import parseEnv from '../lib/parseEnv';
+import { requiredString } from '../schemas/common.schema';
 
-const uri = process.env.MONGODB_URI as string;
-
-if (!uri) {
-    throw new Error('MONGODB_URI가 설정되지 않았습니다.');
-}
+const uri = parseEnv(requiredString('MONGODB_URI가 설정되지 않았습니다.'), process.env.MONGODB_URI);
 
 interface MongooseCache {
     conn: typeof mongoose | null;

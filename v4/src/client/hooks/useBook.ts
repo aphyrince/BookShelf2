@@ -15,11 +15,16 @@ export const useBook = create<BookState>()(() => ({
     error: null,
 }));
 
+// JSON 응답의 날짜는 문자열이므로 BookDTO 타입에 맞게 Date로 바꿉니다.
+function parseBook(book: BookDTO): BookDTO {
+    return { ...book, readAt: book.readAt?.map((date) => new Date(date)) };
+}
+
 export async function refreshBook() {
     useBook.setState({ loading: true, error: null });
     try {
-        const data = await requestJSON<BookDTO[]>('/api/books');
-        useBook.setState({ books: data });
+        const data = await requestJSON<BookDTO[]>('/api/book');
+        useBook.setState({ books: data.map(parseBook) });
     } catch (error) {
         useBook.setState({ error: getErrorMessage(error) });
     } finally {
@@ -30,10 +35,11 @@ export async function refreshBook() {
 export async function addBook(input: IBook) {
     useBook.setState({ error: null });
     try {
-        const book = await requestJSON<BookDTO>('/api/books', {
+        const data = await requestJSON<BookDTO>('/api/book', {
             method: 'POST',
             body: JSON.stringify(input),
         });
+        const book = parseBook(data);
 
         const prevBooks = useBook.getState().books || [];
         useBook.setState({ books: [...prevBooks, book] });
@@ -47,7 +53,7 @@ export async function addBook(input: IBook) {
 export async function getBook(id: string) {
     useBook.setState({ error: null });
     try {
-        return await requestJSON<BookDTO>(`/api/books/${encodeURIComponent(id)}`);
+        return parseBook(await requestJSON<BookDTO>(`/api/book/${encodeURIComponent(id)}`));
     } catch (error) {
         useBook.setState({ error: getErrorMessage(error) });
         throw error;
@@ -57,10 +63,11 @@ export async function getBook(id: string) {
 export async function updateBook(id: string, input: BookDTO) {
     useBook.setState({ error: null });
     try {
-        const book = await requestJSON<BookDTO>(`/api/books/${encodeURIComponent(id)}`, {
+        const data = await requestJSON<BookDTO>('/api/book', {
             method: 'PUT',
-            body: JSON.stringify(input),
+            body: JSON.stringify({ ...input, _id: id }),
         });
+        const book = parseBook(data);
 
         const prevBooks = useBook.getState().books || [];
         useBook.setState({ books: prevBooks.map((item) => (item._id === id ? book : item)) });
@@ -74,8 +81,9 @@ export async function updateBook(id: string, input: BookDTO) {
 export async function deleteBook(id: string) {
     useBook.setState({ error: null });
     try {
-        await requestJSON<{ success: true }>(`/api/books/${encodeURIComponent(id)}`, {
+        await requestJSON<BookDTO>('/api/book', {
             method: 'DELETE',
+            body: JSON.stringify({ _id: id }),
         });
         const prevBooks = useBook.getState().books || [];
         useBook.setState({ books: prevBooks.filter((item) => item._id !== id) });

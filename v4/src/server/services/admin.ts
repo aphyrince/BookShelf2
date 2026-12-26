@@ -1,21 +1,26 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import * as z from 'zod';
+import parseEnv from '../lib/parseEnv';
+import { requiredString } from '../schemas/common.schema';
 
 const SESSION_COOKIE = 'bookshelf_admin_session';
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 
+// min(32)는 글자 수를 세므로, 바이트 수는 refine으로 검사합니다.
+const sessionSecretSchema = requiredString('ADMIN_SESSION_SECRET 이 설정되지 않았습니다.').refine(
+    (secret) => Buffer.byteLength(secret) >= 32,
+    { error: 'ADMIN_SESSION_SECRET must be configured with at least 32 bytes.' },
+);
+
+// `만료 시각(초).서명` 형식의 토큰을 [만료 시각, 서명]으로 나눕니다.
+const sessionTokenSchema = z
+    .string()
+    .transform((token) => token.split('.'))
+    .pipe(z.tuple([z.string().regex(/^\d+$/), z.string().min(1)]));
+
 function getSessionSecret() {
-    const secret = process.env.ADMIN_SESSION_SECRET;
-
-    if (!secret) {
-        throw new Error('ADMIN_SESSION_SECRET 이 설정되지 않았습니다.');
-    }
-
-    if (Buffer.byteLength(secret) < 32) {
-        throw new Error('ADMIN_SESSION_SECRET must be configured with at least 32 bytes.');
-    }
-
-    return secret;
+    return parseEnv(sessionSecretSchema, process.env.ADMIN_SESSION_SECRET);
 }
 
 function sign(expiration: string): Buffer {
@@ -53,11 +58,13 @@ export function requireAdmin(request: Request): Response | null {
         .map((cookie) => cookie.trim())
         .find((cookie) => cookie.startsWith(`${SESSION_COOKIE}=`));
     const token = sessionCookie?.slice(SESSION_COOKIE.length + 1);
-    const [expiration, providedSignature, ...extraParts] = token?.split('.') ?? [];
+    const parsedToken = sessionTokenSchema.safeParse(token);
 
-    if (!expiration || !providedSignature || extraParts.length > 0 || !/^\d+$/.test(expiration)) {
+    if (!parsedToken.success) {
         return Response.json({ error: '로그인이 필요합니다.' }, { status: 401 });
     }
+
+    const [expiration, providedSignature] = parsedToken.data;
 
     if (Number(expiration) <= Math.floor(Date.now() / 1000)) {
         return Response.json({ error: '로그인 세션이 만료되었습니다.' }, { status: 401 });
