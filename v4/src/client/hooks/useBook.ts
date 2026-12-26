@@ -33,7 +33,21 @@ export default function useBook() {
                 method: 'PUT',
                 body: JSON.stringify({ ...updatedBook, _id: id }),
             }),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: bookKey }),
+        // 책 전체를 보내므로, 연속으로 수정해도 순서대로 저장되게 합니다.
+        scope: { id: 'update-book' },
+        // 응답을 기다리는 동안 이전 값이 보이지 않도록 먼저 화면에 반영합니다.
+        onMutate: async ({ id, updatedBook }) => {
+            await queryClient.cancelQueries({ queryKey: bookKey });
+            const previousBooks = queryClient.getQueryData<BookDTO[]>(bookKey);
+            queryClient.setQueryData<BookDTO[]>(bookKey, (books) =>
+                books?.map((book) => (book._id === id ? { ...book, ...updatedBook } : book)),
+            );
+            return { previousBooks };
+        },
+        onError: (_error, _variables, context) => {
+            queryClient.setQueryData(bookKey, context?.previousBooks);
+        },
+        onSettled: () => queryClient.invalidateQueries({ queryKey: bookKey }),
     });
 
     const deleteMutation = useMutation({

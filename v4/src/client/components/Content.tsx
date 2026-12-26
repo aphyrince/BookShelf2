@@ -2,9 +2,10 @@ import { useState } from 'react';
 import useBook from '../hooks/useBook';
 import cn from '../lib/cn';
 import AddBookForm from './AddBookForm';
+import AddTagForm from './AddTagForm';
 import BookList from './BookList';
 import ToggleButton from './UI/ToggleButton';
-import { FilePlus } from 'lucide-react';
+import { FilePlus, Tag } from 'lucide-react';
 import useAdmin from '../hooks/useAdmin';
 
 const Content = () => {
@@ -12,6 +13,7 @@ const Content = () => {
     const { books } = useBook();
 
     const [addBookActive, setAddBookActive] = useState(false);
+    const [addTagActive, setAddTagActive] = useState(false);
 
     return (
         <div className='flex flex-col gap-1 md:gap-2 w-full min-h-0 bg-surface text-foreground p-4 rounded-2xl shadow-lg'>
@@ -20,17 +22,28 @@ const Content = () => {
                 <p className='font-sans font-bold text-foreground-secondary text-lg'>
                     {books && books.length}
                 </p>
-                <div className='ml-auto'>
+                <div className='flex gap-1 md:gap-2 ml-auto'>
                     {isLogin && (
-                        <ToggleButton
-                            active={addBookActive}
-                            type='info'
-                            onPress={() => {
-                                setAddBookActive((prev) => !prev);
-                            }}
-                        >
-                            <FilePlus className='size-5 md:size-6' />
-                        </ToggleButton>
+                        <>
+                            <ToggleButton
+                                active={addTagActive}
+                                type='info'
+                                onPress={() => {
+                                    setAddTagActive((prev) => !prev);
+                                }}
+                            >
+                                <Tag className='size-5 md:size-6' />
+                            </ToggleButton>
+                            <ToggleButton
+                                active={addBookActive}
+                                type='info'
+                                onPress={() => {
+                                    setAddBookActive((prev) => !prev);
+                                }}
+                            >
+                                <FilePlus className='size-5 md:size-6' />
+                            </ToggleButton>
+                        </>
                     )}
                 </div>
             </div>
@@ -51,6 +64,7 @@ const Content = () => {
                     <span className='w-4'></span>
                 </div>
 
+                {isLogin && addTagActive && <AddTagForm onClose={() => setAddTagActive(false)} />}
                 {isLogin && addBookActive && (
                     <AddBookForm onClose={() => setAddBookActive(false)} />
                 )}

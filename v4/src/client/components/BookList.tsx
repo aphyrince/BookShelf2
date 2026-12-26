@@ -6,13 +6,22 @@ import BookCard from './BookCard';
 
 const BookList = () => {
     const { isLogin } = useAdmin();
-    const { books, isChecking, loadError, deleteBook, loading } = useBook();
+    const { books, isChecking, loadError, updateBook, deleteBook, loading } = useBook();
     const { tags } = useTag();
 
     const handleDelete = (book: BookDTO) => {
         if (!confirm(`'${book.title}'을(를) 삭제할까요?`)) return;
 
         deleteBook(book._id, { onError: (error) => alert(getErrorMessage(error)) });
+    };
+
+    const handleUpdate = (book: BookDTO, changes: Partial<IBook>) => {
+        const { title, author, tag, readAt, comment } = { ...book, ...changes };
+
+        updateBook(
+            { id: book._id, updatedBook: { title, author, tag, readAt, comment } },
+            { onError: (error) => alert(getErrorMessage(error)) },
+        );
     };
 
     if (isChecking) {
@@ -50,7 +59,8 @@ const BookList = () => {
                     key={book._id}
                     idx={idx + 1}
                     item={book}
-                    tag={tags?.find((tag) => tag._id === book.tag)}
+                    tags={tags}
+                    onUpdate={isLogin ? (changes) => handleUpdate(book, changes) : undefined}
                     onDelete={isLogin ? () => handleDelete(book) : undefined}
                     disabled={loading}
                 />

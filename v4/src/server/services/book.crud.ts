@@ -20,10 +20,22 @@ export async function createBook(newBook: IBook) {
 export async function updateBook(bookDTO: BookDTO) {
     const { _id, ...updatedBookData } = bookUpdateSchema.parse(bookDTO);
 
-    return await Book.findByIdAndUpdate(_id, updatedBookData, {
-        returnDocument: 'after',
-        runValidators: true,
-    });
+    // PUT은 책 전체를 교체하므로, 요청에 없는 선택 항목은 DB에서도 지웁니다.
+    const omittedFields = Object.keys(bookInputSchema.shape).filter(
+        (key) => updatedBookData[key as keyof IBook] === undefined,
+    );
+
+    return await Book.findByIdAndUpdate(
+        _id,
+        {
+            $set: updatedBookData,
+            $unset: Object.fromEntries(omittedFields.map((key) => [key, 1])),
+        },
+        {
+            returnDocument: 'after',
+            runValidators: true,
+        },
+    );
 }
 
 export async function deleteBook(bookDTO: BookDTO) {
