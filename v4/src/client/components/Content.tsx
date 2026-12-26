@@ -2,8 +2,8 @@ import { useState } from 'react';
 import useBook from '../hooks/useBook';
 import cn from '../lib/cn';
 import AddBookForm from './AddBookForm';
-import AddTagForm from './AddTagForm';
 import BookList from './BookList';
+import TagPanel from './TagPanel';
 import ToggleButton from './UI/ToggleButton';
 import { FilePlus, Tag } from 'lucide-react';
 import useAdmin from '../hooks/useAdmin';
@@ -13,7 +13,7 @@ const Content = () => {
     const { books } = useBook();
 
     const [addBookActive, setAddBookActive] = useState(false);
-    const [addTagActive, setAddTagActive] = useState(false);
+    const [tagPanelActive, setTagPanelActive] = useState(false);
 
     return (
         <div className='flex flex-col gap-1 md:gap-2 w-full min-h-0 bg-surface text-foreground p-4 rounded-2xl shadow-lg'>
@@ -26,10 +26,10 @@ const Content = () => {
                     {isLogin && (
                         <>
                             <ToggleButton
-                                active={addTagActive}
+                                active={tagPanelActive}
                                 type='info'
                                 onPress={() => {
-                                    setAddTagActive((prev) => !prev);
+                                    setTagPanelActive((prev) => !prev);
                                 }}
                             >
                                 <Tag className='size-5 md:size-6' />
@@ -64,7 +64,9 @@ const Content = () => {
                     <span className='w-4'></span>
                 </div>
 
-                {isLogin && addTagActive && <AddTagForm onClose={() => setAddTagActive(false)} />}
+                {isLogin && tagPanelActive && (
+                    <TagPanel onClose={() => setTagPanelActive(false)} />
+                )}
                 {isLogin && addBookActive && (
                     <AddBookForm onClose={() => setAddBookActive(false)} />
                 )}

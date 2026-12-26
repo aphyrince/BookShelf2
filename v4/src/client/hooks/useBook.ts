@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import requestJSON from '../lib/requestJSON';
 
-const bookKey = ['book'] as const;
+export const bookKey = ['book'] as const;
 
 export default function useBook() {
     const queryClient = useQueryClient();

@@ -1,4 +1,5 @@
 import 'server-only';
+import Book from '../db/model.Book';
 import Tag from '../db/model.Tag';
 import { documentIdSchema, objectIdSchema } from '../schemas/common.schema';
 import { tagInputSchema, tagUpdateSchema } from '../schemas/tag.schema';
@@ -29,5 +30,12 @@ export async function updateTag(tagDTO: TagDTO) {
 export async function deleteTag(tagDTO: TagDTO) {
     const { _id } = documentIdSchema.parse(tagDTO);
 
-    return await Tag.findByIdAndDelete(_id);
+    const tag = await Tag.findByIdAndDelete(_id);
+
+    // 삭제된 태그를 가리키는 책이 남지 않게 합니다.
+    if (tag) {
+        await Book.updateMany({ tag: _id }, { $unset: { tag: 1 } });
+    }
+
+    return tag;
 }

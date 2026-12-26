@@ -1,6 +1,7 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import requestJSON from '../lib/requestJSON';
+import { bookKey } from './useBook';
 
 const tagKey = ['tag'] as const;
 
@@ -42,7 +43,12 @@ export default function useTag() {
                 method: 'DELETE',
                 body: JSON.stringify({ _id: id }),
             }),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: tagKey }),
+        // 태그를 삭제하면 서버에서 책에 지정된 태그도 해제됩니다.
+        onSuccess: () =>
+            Promise.all([
+                queryClient.invalidateQueries({ queryKey: tagKey }),
+                queryClient.invalidateQueries({ queryKey: bookKey }),
+            ]),
     });
 
     return {

@@ -1,4 +1,4 @@
-import { PropsWithChildren, SubmitEvent } from 'react';
+import { PropsWithChildren, ReactNode, SubmitEvent } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import cn from '../../lib/cn';
 
@@ -8,6 +8,9 @@ interface Props {
     onClose: () => void;
     loading: boolean;
     errorMessage?: string | null;
+    submitLabel?: string;
+    // 취소 버튼 앞에 함께 보여줄 버튼입니다.
+    actions?: ReactNode;
 }
 
 const FormPanel = ({
@@ -15,6 +18,8 @@ const FormPanel = ({
     onClose,
     loading,
     errorMessage,
+    submitLabel = '추가',
+    actions,
     children,
 }: Props & PropsWithChildren) => {
     const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
@@ -42,6 +47,7 @@ const FormPanel = ({
                 <p role='alert' className='flex-1 text-danger text-xs md:text-sm'>
                     {errorMessage}
                 </p>
+                {actions}
                 <button
                     type='button'
                     className='px-4 py-2 rounded-xl text-foreground-secondary cursor-pointer hover:text-foreground'
@@ -59,7 +65,7 @@ const FormPanel = ({
                     )}
                 >
                     {loading && <LoaderCircle className='size-4 animate-spin' />}
-                    추가
+                    {submitLabel}
                 </button>
             </div>
         </form>
