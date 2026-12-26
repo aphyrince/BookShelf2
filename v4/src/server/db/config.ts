@@ -5,6 +5,9 @@ import { requiredString } from '../schemas/common.schema';
 
 const uri = parseEnv(requiredString('MONGODB_URI가 설정되지 않았습니다.'), process.env.MONGODB_URI);
 
+// 있으면 MONGODB_URI에 적힌 DB 이름보다 우선합니다. 둘 다 없으면 MongoDB 기본값인 test에 연결됩니다.
+const dbName = process.env.DB_NAME || undefined;
+
 interface MongooseCache {
     conn: typeof mongoose | null;
     promise: Promise<typeof mongoose> | null;
@@ -26,6 +29,7 @@ const connectDB = async () => {
 
     if (!cached.promise) {
         cached.promise = mongoose.connect(uri, {
+            dbName,
             bufferCommands: false,
         });
     }
