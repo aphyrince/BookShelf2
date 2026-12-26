@@ -13,7 +13,10 @@ export async function POST(request: Request) {
         ['localhost', '127.0.0.1', '[::1]'].includes(requestUrl.hostname);
 
     if (protocol !== 'https' && !isLocalDevelopment) {
-        return Response.json({ error: '비밀번호 보호를 위해 HTTPS 연결이 필요합니다.' }, { status: 403 });
+        return Response.json(
+            { error: '비밀번호 보호를 위해 HTTPS 연결이 필요합니다.' },
+            { status: 403 },
+        );
     }
 
     let password: string;

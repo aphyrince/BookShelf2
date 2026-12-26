@@ -3,7 +3,7 @@ import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import HeaderSkeleton from './HeaderSkeleton';
 import ToggleButton from './UI/ToggleButton';
-import AdminCtrl from './AdminCtrl';
+import Admin from './Admin';
 
 const Header = () => {
     const { theme, setTheme } = useTheme();
@@ -17,7 +17,7 @@ const Header = () => {
             <h1 className='flex-1 text-foreground text-xl md:text-3xl font-serif'>안정호의 책장</h1>
 
             <div className='flex gap-1 items-center md:gap-2'>
-                <AdminCtrl />
+                <Admin />
                 <ToggleButton
                     active={theme === 'light'}
                     type='warning'

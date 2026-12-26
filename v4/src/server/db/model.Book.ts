@@ -10,9 +10,9 @@ const bookSchema = new Schema<IBook>(
         author: {
             type: String,
         },
-        category: {
+        tag: {
             type: Schema.Types.ObjectId,
-            ref: 'Category',
+            ref: 'Tag',
         },
         readAt: {
             type: [Date],

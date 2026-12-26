@@ -1,7 +1,7 @@
 import 'server-only';
 import mongoose, { Schema } from 'mongoose';
 
-const categorySchema = new Schema<ICategory>(
+const tagSchema = new Schema<ITag>(
     {
         name: { type: String, required: true, unique: true },
         color: { type: String, required: true },
@@ -12,6 +12,6 @@ const categorySchema = new Schema<ICategory>(
     { timestamps: true },
 );
 
-const Category = mongoose.model<ICategory>('Category', categorySchema);
+const Tag = mongoose.model<ITag>('Tag', tagSchema);
 
-export default Category;
+export default Tag;
