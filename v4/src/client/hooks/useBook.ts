@@ -85,4 +85,10 @@ function parseBook(book: BookDTO): BookDTO {
     return { ...book, readAt: book.readAt?.map((date) => new Date(date)) };
 }
 
-const parseBooks = (books: BookDTO[]) => books.map(parseBook);
+// 읽은 날짜가 없는 책은 0이 되어 맨 뒤로 갑니다.
+const getLastReadTime = (book: BookDTO) =>
+    Math.max(0, ...(book.readAt ?? []).map((date) => date.getTime()));
+
+// 마지막으로 읽은 날짜가 최근인 책부터 보여줍니다.
+const parseBooks = (books: BookDTO[]) =>
+    books.map(parseBook).toSorted((a, b) => getLastReadTime(b) - getLastReadTime(a));
