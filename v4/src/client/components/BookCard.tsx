@@ -93,7 +93,13 @@ const BookCard = ({ idx, item, tags, onUpdate, onDelete, disabled }: Props) => {
                         options={tags?.map(({ _id, name }) => ({ value: _id, label: name })) ?? []}
                         onSave={onUpdate && ((tag) => onUpdate({ tag: tag || undefined }))}
                     >
-                        {tag ? <TagBadge tag={tag} /> : <p className='text-center'>{emptyText}</p>}
+                        {tag ? (
+                            <div className='flex justify-center'>
+                                <TagBadge tag={tag} />
+                            </div>
+                        ) : (
+                            <p className='text-center'>{emptyText}</p>
+                        )}
                     </EditableField>
                     <div className='shrink-0 flex items-center md:justify-center gap-1'>
                         <EditableField
@@ -199,9 +205,7 @@ const BookCard = ({ idx, item, tags, onUpdate, onDelete, disabled }: Props) => {
                 <ReadAtList
                     id={datesId}
                     dates={dates}
-                    actions={
-                        onUpdate && { add: addDate, change: changeDate, remove: removeDate }
-                    }
+                    actions={onUpdate && { add: addDate, change: changeDate, remove: removeDate }}
                 />
             )}
         </li>
