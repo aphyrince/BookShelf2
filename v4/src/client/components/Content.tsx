@@ -58,15 +58,13 @@ const Content = () => {
                 >
                     <input type='checkbox' />
                     <p>book</p>
-                    <p className='text-center'>category</p>
+                    <p className='text-center'>tag</p>
                     <p className='text-center'>read at</p>
                     <p className='text-center'>count</p>
                     <p>comment</p>
                 </div>
 
-                {isLogin && tagPanelActive && (
-                    <TagPanel onClose={() => setTagPanelActive(false)} />
-                )}
+                {isLogin && tagPanelActive && <TagPanel onClose={() => setTagPanelActive(false)} />}
                 {isLogin && addBookActive && (
                     <AddBookForm onClose={() => setAddBookActive(false)} />
                 )}
